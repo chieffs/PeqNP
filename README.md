@@ -75,3 +75,9 @@ configurations and small cases.
 gcc -O2 -o fold27723 folds/fold27723.c && ./fold27723 15
 python3 resolution/ring2.py 5
 ```
+
+## License
+
+Apache-2.0 (see LICENSE). `keptapart/apart_template.lean` and the files the generators read from
+open-goat/pequalnp-proofs (the LRAT checker, the L-lib-28392 and L-lib-29609 proofs) come from that
+repository, also Apache-2.0; credit for those checkers and arguments goes to their authors there.
