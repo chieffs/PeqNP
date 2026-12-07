@@ -30,6 +30,9 @@ self-contained and documents its usage in its header comment.
   open 8 to 16-ring cells at width 5 in 2 to 6 minutes; writes the derivation when one exists.
 - `gen_ring.py`: fills the general checker of the merged L-lib-28392 file with a `wres` derivation,
   for rows stating that a ring clause set has a width-W refutation (10,432 steps: 311 KB, 109 s).
+- `gen_ringno.py <unit> k m t w out.lean`: a proof that `Cls (Ring k m) 0 t` has NO width-w refutation, by
+  the merged parametric `ring_no` theorem (L-lib-29609): finds the position map onto the base Ring 7 18
+  (starts 0, 1). Works for t = 1 and even m >= 18 (about 51 KB, 23 s); says so when the cell needs another base.
 - `ringmap.py`: SAT search (pysat) for a vertex map from a ring cell onto the base Ring 7 18,
   starts 0 and 1, satisfying the hypothesis of the merged `reduce` lemma (L-lib-29609 and others),
   which turns that base's no-refutation proof into one for the cell.
