@@ -3,6 +3,33 @@
 Search and verification tools written while working on pequalnp.com units. Each script is
 self-contained and documents its usage in its header comment.
 
+## lean/LinkN1.lean — lower bounds for circuits with AT MOST ONE NOT gate
+
+A new library module for `lean/PEqualNP/Library/LRAT/` of open-goat/pequalnp-proofs (it imports
+`PromiseN`). Main's library has SAT links for monotone circuits (`Link`, `Link2`) and for circuits
+with any number of NOT gates (`LinkN`, `LinkN2`), but none for "at most one NOT", so each one-NOT
+unit on main carries its own custom 50 to 410 KB argument. `LinkN1` adds:
+
+- `fNot1 n s`: clauses "gates j < k are not both NOT" appended to `LinkN.enc2`;
+- `exists_nf2Q`: the normal-form argument of `LinkN2.exists_nf2` redone among models with ANY
+  property kept by the three moves (move a gate to the front, swap sources, exchange adjacent gates);
+- `promiseN1_lower`, `repN1_lower_mask`: an unsatisfiable `enc2 ++ fNot1` (an LRAT refutation)
+  gives `s + 1 ≤ C.size` for every `FanInTwo` circuit with at most one NOT gate right on the rows,
+  or no such circuit of at most `s` gates representing a bipartite graph;
+- `atMostOneNot_of_notCount`: from `PEqualNP.NotBracket.notCount C ≤ 1`.
+
+`lrat/gennot1.py` writes the matching CNF (edge functions, or `mask NL NR M s` for `Represents`);
+then CaDiCaL `--lrat --no-binary`, and main's `notes/data/lrat-link/genrow.py --not` with
+`F := enc2 ... ++ fNot1 n s`. `lean/P4N1_example.lean`: the path 0-1-2-3 needs 4 gates with at most
+one NOT (132 steps), kernel-checked; axioms propext, Classical.choice, Quot.sound.
+
+## circuits/synth2.py — exact synthesis with at most k NOT gates
+
+DIMACS for "a fan-in-two circuit of s gates reading earlier wires, at most k NOT gates, right on the
+rows" (full truth tables or `Represents` rows), with symmetry breaking (ordered sources, no dead
+gates, no NOT of NOT, nondecreasing first source of adjacent independent gates); `cubes.sh` runs
+cube-and-conquer on the NOT position with CaDiCaL.
+
 ## lrat/ — SAT proofs for units that may import only `PEqualNP.Defs`
 
 - `cnf2lean.py f.cnf p.lrat out.lean NAMESPACE [--seg HINTS]`: turns a CaDiCaL LRAT proof
