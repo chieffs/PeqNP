@@ -1,0 +1,6 @@
+*.o
+a.out
+*.pkl
+*.out
+__pycache__/
+venv/
