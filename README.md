@@ -33,6 +33,12 @@ self-contained and documents its usage in its header comment.
 - `gen_ringno.py <unit> k m t w out.lean`: a proof that `Cls (Ring k m) 0 t` has NO width-w refutation, by
   the merged parametric `ring_no` theorem (L-lib-29609): finds the position map onto the base Ring 7 18
   (starts 0, 1). Works for t = 1 and even m >= 18 (about 51 KB, 23 s); says so when the cell needs another base.
+- `gen_ringbase.py <unit> k m t w out.lean [T0]`: the same for starts 0 and t ANYWHERE on the ring (e.g.
+  opposite, t = m/2): the merged file's base is moved to Ring 7 18 with starts 0 and T0 (default 9); its
+  model step becomes a SAT-found table of hole models (108 of 126 rows) checked by the kernel, and its
+  expansion step is start-independent. Kernel-checked: Ring 14 24, starts 0 and 12 (the cell of
+  L-lib-29623/29624), 19 s; Ring 11 28, starts 0 and 14, 17 s. Needs m >= 18 (smaller rings have too
+  little expansion for this argument at width 5).
 - `ringmap.py`: SAT search (pysat) for a vertex map from a ring cell onto the base Ring 7 18,
   starts 0 and 1, satisfying the hypothesis of the merged `reduce` lemma (L-lib-29609 and others),
   which turns that base's no-refutation proof into one for the cell.
