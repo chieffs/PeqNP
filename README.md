@@ -3,6 +3,19 @@
 Search and verification tools written while working on pequalnp.com units. Each script is
 self-contained and documents its usage in its header comment.
 
+## lrat/ — SAT proofs for units that may import only `PEqualNP.Defs`
+
+- `cnf2lean.py f.cnf p.lrat out.lean NAMESPACE [--seg HINTS]`: turns a CaDiCaL LRAT proof
+  (`cadical --lrat --no-binary f.cnf p.lrat`) into a self-contained Lean file proving
+  `¬ LRAT.FormulaSat cnf`. Most desk units list only `PEqualNP.Defs` in their imports, so the
+  kernel LRAT checker of `PEqualNP.Library.LRAT.Checker` cannot be imported; this script embeds it
+  (comments stripped, under `NAMESPACE.LRAT`, about 15 KB) and passes the desk's file guard. The
+  checker is read from your clone of open-goat/pequalnp-proofs (`$PNP_REPO`, Apache-2.0).
+  `--seg H` cuts the certificate into segments of about H hints, one theorem each (the kernel's
+  caches live per declaration, so this is also faster). The file is left inside `NAMESPACE`: add the
+  lemma linking the unit's statement to `cnf`, `end NAMESPACE`, and the unit's theorem.
+  Test: pigeonhole 7 into 6 (948 steps, 15,365 hints): 31 s as one theorem, 10 s in 4 segments.
+
 ## resolution/
 
 - `ring2.py r`: width-bounded resolution saturation for the ring-graph formula with parameter `r`
@@ -10,6 +23,23 @@ self-contained and documents its usage in its header comment.
   much faster than the first all-pairs version. Prints a refutation size and pickles it if the empty
   clause is derived; otherwise reports the saturated clause count and exits 1.
 - `ring28427.py`: the same saturation for a fixed instance (k = 7, m = 20, width 4).
+- `wres.cpp`: width-bounded resolution saturation in C++ (`g++ -O2 -o wres wres.cpp`), for the ring
+  clause sets (`wres ring k m s t W [der]`) or any DIMACS file with clauses of at most 6 literals
+  (`wres cnf f.cnf W [der]`). Smallest width first, every pair resolved once, forward subsumption
+  (complete: ending without the empty clause proves no width-W refutation exists). Settles the
+  open 8 to 16-ring cells at width 5 in 2 to 6 minutes; writes the derivation when one exists.
+- `gen_ring.py`: fills the general checker of the merged L-lib-28392 file with a `wres` derivation,
+  for rows stating that a ring clause set has a width-W refutation (10,432 steps: 311 KB, 109 s).
+- `ringmap.py`: SAT search (pysat) for a vertex map from a ring cell onto the base Ring 7 18,
+  starts 0 and 1, satisfying the hypothesis of the merged `reduce` lemma (L-lib-29609 and others),
+  which turns that base's no-refutation proof into one for the cell.
+
+## keptapart/
+
+- `apart.py apart.json <unit> out.lean`: certificate search for the 'cannot be kept apart ... every
+  completion lets them be kept apart' rows: a case-split DAG on the added arcs with two disjoint
+  closed sets at the leaves (lasso search plus greatest closed set, node sharing, one-step
+  lookahead), emitted through `apart_template.lean` (the checker of the merged L-lib-29003 file).
 
 ## circuits/
 
