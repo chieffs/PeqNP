@@ -23,12 +23,23 @@ then CaDiCaL `--lrat --no-binary`, and main's `notes/data/lrat-link/genrow.py --
 `F := enc2 ... ++ fNot1 n s`. `lean/P4N1_example.lean`: the path 0-1-2-3 needs 4 gates with at most
 one NOT (132 steps), kernel-checked; axioms propext, Classical.choice, Quot.sound.
 
+## circuits/slim.cpp — SAT-based local improvement (SLIM) of AND/OR/NOT circuits
+
+After Kulikov, Pechenev and Slezkin, *SAT-based Circuit Local Improvement* (MFCS 2022): cut a window of a few gates out
+of a correct circuit, compute what it must do on the input patterns that reach it (others are don't-cares), ask CaDiCaL
+(linked as a library) for a window with fewer gates, splice, repeat. Added: plateau moves (equal-size rewrites with a
+random solver seed) to leave local optima, and a global NOT budget (0 = monotone, 1 = at most one NOT). Example:
+L-meta-139272 (6-input table) from a 29-gate Shannon start to 20 gates by descent, to 14 with plateau moves (< 20 min).
+`slim SPEC CIRCUIT MAXNOT [WMAX] [KIN] [SEED] [ITER]`.
+
 ## circuits/synth2.py — exact synthesis with at most k NOT gates
 
 DIMACS for "a fan-in-two circuit of s gates reading earlier wires, at most k NOT gates, right on the
 rows" (full truth tables or `Represents` rows), with symmetry breaking (ordered sources, no dead
 gates, no NOT of NOT, nondecreasing first source of adjacent independent gates); `cubes.sh` runs
-cube-and-conquer on the NOT position with CaDiCaL.
+cube-and-conquer on the NOT position with CaDiCaL. `--strong` adds: no two gates equal on the rows, no gate
+equal to an input or a constant, full lexicographic order of adjacent independent gates (sound when sizes are searched
+in increasing order). Note: an exactly-s search does not cover smaller sizes; a refutation must check every size <= s.
 
 ## rect/ — rectangle covers of the projective plane of order 5 (L-meta-10008 / 10009)
 
