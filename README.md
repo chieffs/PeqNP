@@ -30,6 +30,20 @@ rows" (full truth tables or `Represents` rows), with symmetry breaking (ordered 
 gates, no NOT of NOT, nondecreasing first source of adjacent independent gates); `cubes.sh` runs
 cube-and-conquer on the NOT position with CaDiCaL.
 
+## rect/ — rectangle covers of the projective plane of order 5 (L-meta-10008 / 10009)
+
+The 31 x 31 table is the point-line incidence of PG(2,5) (cyclic: a Singer difference set {0,5,7,8,21,27}).
+- `plane.py`: coordinates (points and lines of F_5^3) matched to the table; every invertible 3 x 3 matrix mod 5
+  (372,000 up to scale) as a row/column permutation fixing the table; the plane is also self-dual.
+- `concepts.py`: all 1,565,749 maximal all-0 rectangles (largest area 60). `classify.py`: they form 20 shapes up
+  to symmetry; the largest is a conic (6 points, no 3 collinear) x its 10 external lines, then 7-point sets x 8
+  lines, 5-arcs x 11, 4-arcs x 13, triangles x 16, ...
+- `rcover.cpp` (HiGHS, native): exact minimum covers, optionally invariant under one symmetry (`--sym`), without
+  conics (`--noconic`), with a forced rectangle (`--force`). Proven: symmetric under an order-24 element: exactly
+  28 rectangles (11 s); order 20: exactly 27 (17 s); LP bounds 18.48 (order 12), 18.11 (order 10), 17.47 (order 8).
+- `fooling.cpp`: the largest fooling set (zeros pairwise unable to share an all-0 rectangle) is exactly 6.
+- `cover.cpp`, `cover3.cpp`: weighted local search (best so far: 20 rectangles still leave 23 zeros uncovered).
+
 ## lrat/ — SAT proofs for units that may import only `PEqualNP.Defs`
 
 - `cnf2lean.py f.cnf p.lrat out.lean NAMESPACE [--seg HINTS]`: turns a CaDiCaL LRAT proof
