@@ -43,11 +43,11 @@ privseen = {}
 body = []
 for i, m in enumerate(order):
     s = IMP.sub('', open(path(m)).read())
-    for name in PRIV.findall(s):
-        if name in privseen and privseen[name] != m:
-            new = '%s_fl%d' % (name.replace('.', '_'), i)
-            s = re.sub(r'(?<![\w.\'])' + re.escape(name) + r'(?![\w\'])', new, s)
-        else: privseen[name] = m
+    # a private name is visible only in its own module, so a module-unique suffix is always safe;
+    # in one flattened file the private names of different modules would otherwise clash
+    for name in sorted(set(PRIV.findall(s)), key=len, reverse=True):
+        new = '%s_fl%d' % (name.replace('.', '_'), i)
+        s = re.sub(r'(?<![\w.\'])' + re.escape(name) + r'(?![\w\'])', new, s)
     stack = []
     for line in s.split('\n'):
         t = line.strip()
