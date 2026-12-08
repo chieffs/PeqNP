@@ -41,6 +41,12 @@ The 31 x 31 table is the point-line incidence of PG(2,5) (cyclic: a Singer diffe
 - `rcover.cpp` (HiGHS, native): exact minimum covers, optionally invariant under one symmetry (`--sym`), without
   conics (`--noconic`), with a forced rectangle (`--force`). Proven: symmetric under an order-24 element: exactly
   28 rectangles (11 s); order 20: exactly 27 (17 s); LP bounds 18.48 (order 12), 18.11 (order 10), 17.47 (order 8).
+- `pointcost.cpp`: a LOCAL lower bound. Charge each rectangle (S, L) of a cover equally to its points (1/|S| each);
+  a point P's charge must pay for rectangles through P whose line sets together contain all 25 lines missing P.
+  The cheapest such local family costs exactly c = 14/33 (two conics through P, 10 lines each, plus an
+  11-point x 5-line rectangle: 10 + 10 + 5 = 25 lines), so every cover has at least 31 c = 13.15, i.e.
+  **at least 14 rectangles** (the fractional bound gives 13). Exact, 19 min (HiGHS).
+- `subcover.cpp`: exact branch and bound on sub-tables: the first k rows need exactly k rectangles for k <= 9.
 - `fooling.cpp`: the largest fooling set (zeros pairwise unable to share an all-0 rectangle) is exactly 6.
 - `cover.cpp`, `cover3.cpp`: weighted local search (best so far: 20 rectangles still leave 23 zeros uncovered).
 

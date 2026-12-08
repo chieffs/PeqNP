@@ -14,12 +14,15 @@ const u64 ROWS[31] = {1141899472ULL,136315297ULL,272630594ULL,545261188ULL,10905
 const int N = 31;
 int main(int argc, char** argv) {
     string symKey; int minArea = 0; bool noConic = false; double tl = 600; vector<pair<u64,u64>> forced;
+    u64 rowMask = (1ULL << 31) - 1, colMask = (1ULL << 31) - 1;
     for (int i = 2; i < argc; i++) {
         string a = argv[i];
         if (a == "--sym") symKey = argv[++i];
         else if (a == "--minarea") minArea = atoi(argv[++i]);
         else if (a == "--noconic") noConic = true;
         else if (a == "--time") tl = atof(argv[++i]);
+        else if (a == "--rows") rowMask = stoull(argv[++i]);
+        else if (a == "--cols") colMask = stoull(argv[++i]);
         else if (a == "--force") { string s = argv[++i]; auto p = s.find(':'); forced.push_back({stoull(s.substr(0, p)), stoull(s.substr(p + 1))}); }
     }
     FILE* f = fopen(argv[1], "r"); int n; if (fscanf(f, "%d", &n) != 1) return 1;
@@ -29,6 +32,14 @@ int main(int argc, char** argv) {
         int ar = __builtin_popcountll(A) * __builtin_popcountll(B);
         if (ar < minArea || (noConic && ar == 60)) continue; R.push_back({A, B}); }
     fclose(f);
+    if (rowMask != (1ULL << 31) - 1 || colMask != (1ULL << 31) - 1) {   // a sub-table: restrict and dedupe
+        set<pair<u64,u64>> S; for (auto r : R) { auto q = make_pair(r.first & rowMask, r.second & colMask); if (q.first && q.second) S.insert(q); }
+        R.assign(S.begin(), S.end());
+        // drop rectangles contained in another (they are never needed)
+        vector<pair<u64,u64>> K; sort(R.begin(), R.end(), [](auto a, auto b){ return __builtin_popcountll(a.first)*__builtin_popcountll(a.second) > __builtin_popcountll(b.first)*__builtin_popcountll(b.second); });
+        for (auto r : R) { bool dom = false; for (auto k : K) if ((r.first & ~k.first) == 0 && (r.second & ~k.second) == 0) { dom = true; break; } if (!dom) K.push_back(r); }
+        R = K;
+    }
     for (auto r : forced) if (find(R.begin(), R.end(), r) == R.end()) R.push_back(r);
     n = R.size();
     vector<int> rp(N), cp(N); iota(rp.begin(), rp.end(), 0); iota(cp.begin(), cp.end(), 0);
@@ -56,7 +67,7 @@ int main(int argc, char** argv) {
     int zid[N][N]; vector<pair<int,int>> zreps;
     for (auto& r : zid) for (auto& x : r) x = -1;
     for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) {
-        if ((ROWS[i] >> j) & 1 || zid[i][j] >= 0) continue;
+        if ((ROWS[i] >> j) & 1 || zid[i][j] >= 0 || !(rowMask >> i & 1) || !(colMask >> j & 1)) continue;
         int t = zreps.size(); zreps.push_back({i, j});
         int a = i, b = j; while (zid[a][b] < 0) { zid[a][b] = t; int a2 = rp[a], b2 = cp[b]; a = a2; b = b2; }
     }
